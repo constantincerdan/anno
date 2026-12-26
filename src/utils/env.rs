@@ -9,7 +9,5 @@ pub fn get(var_name: &str) -> anyhow::Result<String> {
 }
 
 pub fn get_optional(var_name: &str) -> Option<String> {
-    env::var(var_name)
-        .ok()
-        .and_then(|val| if val.is_empty() { None } else { Some(val) })
+    env::var(var_name).ok().filter(|val| !val.is_empty())
 }

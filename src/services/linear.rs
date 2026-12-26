@@ -53,7 +53,12 @@ impl LinearIssue {
     }
 
     pub fn get_github_hyperlink(&self) -> String {
-        format!("[{} - {}]({})\n", self.identifier, self.title.trim(), self.url)
+        format!(
+            "[{} - {}]({})\n",
+            self.identifier,
+            self.title.trim(),
+            self.url
+        )
     }
 }
 

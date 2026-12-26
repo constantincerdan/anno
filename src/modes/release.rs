@@ -32,17 +32,13 @@ pub async fn summarise(gh: &GitHubClient, provider: AiProvider) -> Result<()> {
 
     let repo = run.get_repo(gh).await?;
 
-    if run.head_branch == repo.default_branch {
-        if let Some(prev_runs) =
+    if run.head_branch == repo.default_branch
+        && let Some(prev_runs) =
             WorkflowRuns::get_prev_runs_with_last_success_for_branch(gh, &run).await?
-        {
-            summarise_default_branch(gh, run, repo, prev_runs, provider).await
-        } else {
-            tracing::info!("First deploy on default branch, summarising run commit");
-            summarise_non_default_branch(gh, run, repo, provider).await
-        }
+    {
+        summarise_default_branch(gh, run, repo, prev_runs, provider).await
     } else {
-        tracing::info!("Non-default branch deploy, summarising run commit");
+        tracing::info!("No previous successful run on default branch, summarising run commit");
         summarise_non_default_branch(gh, run, repo, provider).await
     }
 }

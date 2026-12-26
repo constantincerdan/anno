@@ -8,8 +8,8 @@ use crate::{
     utils::{env, issue_keys},
 };
 use anyhow::{Context, Result};
-use std::fmt::Write;
 use futures::stream::{self, StreamExt, TryStreamExt};
+use std::fmt::Write;
 
 pub async fn summarise(gh: &GitHubClient, provider: AiProvider) -> Result<()> {
     let repo_name = env::get("GITHUB_REPOSITORY")?;
@@ -44,7 +44,13 @@ async fn generate_and_set_summary(
         ai::PrSummary::new(provider, &diff, &commit_messages, &issues, &linear_issues).await?;
 
     let jira_base_url = env::get_optional("JIRA_BASE_URL");
-    let pr_body = get_pr_body(&summary, &pr, &issues, &linear_issues, jira_base_url.as_deref());
+    let pr_body = get_pr_body(
+        &summary,
+        &pr,
+        &issues,
+        &linear_issues,
+        jira_base_url.as_deref(),
+    );
     pr.set_body(gh, pr_body).await?;
 
     Ok(())
@@ -203,7 +209,13 @@ mod tests {
             make_issue("PROJ-1", "First"),
             make_issue("PROJ-2", "Second"),
         ];
-        let result = get_pr_body(&summary, &pr, &issues, &[], Some("https://jira.example.com"));
+        let result = get_pr_body(
+            &summary,
+            &pr,
+            &issues,
+            &[],
+            Some("https://jira.example.com"),
+        );
         assert!(result.contains("**Tickets**"));
         assert!(result.contains("PROJ-1 - First"));
         assert!(result.contains("PROJ-2 - Second"));
